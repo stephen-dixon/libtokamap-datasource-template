@@ -1,0 +1,57 @@
+_subdirectory: template
+_min_copier_version: "8"
+
+datasource_name:
+  type: str
+  help: Human-readable datasource name.
+  default: Example Data Source
+
+datasource_slug:
+  type: str
+  help: Filesystem-safe datasource slug.
+  default: "{{ datasource_name | lower | replace(' ', '_') | replace('-', '_') }}"
+  when: false
+
+library_name:
+  type: str
+  help: Shared library target name.
+  default: "{{ datasource_slug }}_data_source"
+
+class_name:
+  type: str
+  help: C++ datasource class name.
+  default: "{{ datasource_name | replace(' ', '') | replace('-', '') }}DataSource"
+
+namespace_name:
+  type: str
+  help: C++ namespace for the datasource implementation.
+  default: "{{ datasource_slug }}_data_source"
+
+cpp_standard:
+  type: int
+  help: C++ language standard to use.
+  default: 20
+  choices:
+    - 17
+    - 20
+    - 23
+
+external_dependency:
+  type: str
+  help: Optional external dependency scaffold.
+  default: none
+  choices:
+    none: No external dependency hooks
+    uda: Add placeholder UDA discovery
+    mdsplus: Add placeholder MDSplus discovery
+    custom: Add placeholder custom dependency variables
+
+build_linux:
+  type: bool
+  help: Include Linux builds in GitHub Actions.
+  default: true
+
+build_macos:
+  type: bool
+  help: Include macOS builds in GitHub Actions.
+  default: true

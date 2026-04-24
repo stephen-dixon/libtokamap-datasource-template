@@ -1,0 +1,35 @@
+#include "{{ datasource_slug }}_data_source.hpp"
+
+#include <memory>
+#include <vector>
+
+namespace {{ namespace_name }} {
+
+std::unique_ptr<libtokamap::DataSource> create_data_source(const libtokamap::DataSourceFactoryArgs& /*args*/)
+{
+    return std::make_unique<{{ class_name }}>();
+}
+
+libtokamap::TypedDataArray {{ class_name }}::get(const libtokamap::DataSourceArgs& /*data_source_args*/,
+                                                 const libtokamap::MapArguments& map_arguments,
+                                                 libtokamap::RamCache* /*ram_cache*/)
+{
+    std::vector<double> values{0.0, 1.0, 2.0, 3.0};
+    libtokamap::TypedDataArray result{values};
+
+    if (map_arguments.trace_enabled) {
+        result.set_trace({
+            {"datasource", "{{ datasource_name }}"},
+            {"note", "Replace dummy values in src/{{ datasource_slug }}_data_source.cpp"},
+        });
+    }
+
+    return result;
+}
+
+} // namespace {{ namespace_name }}
+
+EXPORT_DATASOURCE_SYMBOL void LibTokaMapFactoryLoader(libtokamap::FactoryEntryInterface& factory) noexcept
+{
+    factory.function = {{ namespace_name }}::create_data_source;
+}

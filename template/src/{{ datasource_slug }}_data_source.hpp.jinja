@@ -1,0 +1,24 @@
+#pragma once
+
+#include <libtokamap.hpp>
+
+#if defined(_WIN32)
+#define EXPORT_DATASOURCE_SYMBOL extern "C" __declspec(dllexport)
+#else
+#define EXPORT_DATASOURCE_SYMBOL extern "C" __attribute__((visibility("default")))
+#endif
+
+namespace {{ namespace_name }} {
+
+class {{ class_name }} : public libtokamap::DataSource {
+  public:
+    explicit {{ class_name }}() = default;
+
+    libtokamap::TypedDataArray get(const libtokamap::DataSourceArgs& data_source_args,
+                                   const libtokamap::MapArguments& map_arguments,
+                                   libtokamap::RamCache* ram_cache) override;
+};
+
+} // namespace {{ namespace_name }}
+
+EXPORT_DATASOURCE_SYMBOL void LibTokaMapFactoryLoader(libtokamap::FactoryEntryInterface& factory) noexcept;

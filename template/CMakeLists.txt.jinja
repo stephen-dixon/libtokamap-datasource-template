@@ -1,0 +1,62 @@
+cmake_minimum_required(VERSION 3.15)
+
+project({{ library_name }} VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD {{ cpp_standard }})
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+find_package(LibTokaMap REQUIRED)
+{% if external_dependency == "uda" %}
+find_package(UDA REQUIRED)
+{% elif external_dependency == "mdsplus" %}
+find_package(MDSplus REQUIRED)
+{% elif external_dependency == "custom" %}
+set(CUSTOM_DEPENDENCY_INCLUDE_DIR "" CACHE PATH "Path to custom dependency headers")
+set(CUSTOM_DEPENDENCY_LIBRARY "" CACHE FILEPATH "Path to a custom dependency library")
+{% endif %}
+
+set(SOURCES
+    src/{{ datasource_slug }}_data_source.cpp
+)
+
+set(HEADERS
+    src/{{ datasource_slug }}_data_source.hpp
+)
+
+add_library({{ library_name }} SHARED ${SOURCES} ${HEADERS})
+
+target_link_libraries({{ library_name }} PRIVATE
+    LibTokaMap::libtokamap
+)
+
+{% if external_dependency == "uda" %}
+target_include_directories({{ library_name }} PRIVATE ${UDA_INCLUDE_DIRS})
+target_link_directories({{ library_name }} PRIVATE ${UDA_LIBRARY_DIRS})
+target_link_libraries({{ library_name }} PRIVATE ${UDA_CLIENT_LIBRARIES})
+{% elif external_dependency == "mdsplus" %}
+target_include_directories({{ library_name }} PRIVATE ${MDSPLUS_INCLUDES})
+target_link_libraries({{ library_name }} PRIVATE ${MDSPLUS_LIBRARIES})
+{% elif external_dependency == "custom" %}
+if(CUSTOM_DEPENDENCY_INCLUDE_DIR)
+    target_include_directories({{ library_name }} PRIVATE "${CUSTOM_DEPENDENCY_INCLUDE_DIR}")
+endif()
+
+if(CUSTOM_DEPENDENCY_LIBRARY)
+    target_link_libraries({{ library_name }} PRIVATE "${CUSTOM_DEPENDENCY_LIBRARY}")
+endif()
+{% endif %}
+
+target_compile_features({{ library_name }} PRIVATE cxx_std_{{ cpp_standard }})
+
+include(GNUInstallDirs)
+
+install(TARGETS {{ library_name }}
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)

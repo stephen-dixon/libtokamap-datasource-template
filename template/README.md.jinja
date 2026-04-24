@@ -1,0 +1,63 @@
+# {{ datasource_name }}
+
+Minimal `libtokamap` C++ datasource plugin scaffold generated from `libtokamap-cpp-datasource-template`.
+
+## What This Is
+
+This project builds a shared library datasource plugin named `{{ library_name }}`.
+The generated datasource currently returns a small dummy array so the project can compile before any real fetching logic is added.
+
+## Build
+
+`LibTokaMap` must be installed and discoverable by CMake.
+
+```bash
+cmake -B build -S .
+cmake --build build
+```
+
+To install the compiled plugin into a local staging directory:
+
+```bash
+cmake --install build --prefix install
+```
+
+## Use With libtokamap
+
+Point your `libtokamap` configuration at the built shared library and register a datasource instance name that uses its factory:
+
+```toml
+[data_source_factories]
+{{ datasource_slug }}_factory = "/absolute/path/to/lib{{ library_name }}.<shared-library-suffix>"
+
+[data_sources.{{ datasource_slug | upper }}]
+factory = "{{ datasource_slug }}_factory"
+```
+
+Then reference the datasource from a mapping file such as [`examples/smoke_test_mapping.json`](examples/smoke_test_mapping.json).
+
+## Implement Real Fetching Logic
+
+Update [`src/{{ datasource_slug }}_data_source.cpp`](src/{{ datasource_slug }}_data_source.cpp) inside `{{ class_name }}::get(...)`.
+That is where you should:
+
+- read datasource arguments from `data_source_args`
+- call external libraries or services if needed
+- translate the returned payload into `libtokamap::TypedDataArray`
+
+{% if external_dependency == "uda" %}
+## UDA Placeholder
+
+This template includes `find_package(UDA REQUIRED)` and target hooks only.
+No UDA request or conversion logic is included yet.
+{% elif external_dependency == "mdsplus" %}
+## MDSplus Placeholder
+
+This template includes `find_package(MDSplus REQUIRED)` and target hooks only.
+No MDSplus connection or retrieval logic is included yet.
+{% elif external_dependency == "custom" %}
+## Custom Dependency Placeholder
+
+This template exposes `CUSTOM_DEPENDENCY_INCLUDE_DIR` and `CUSTOM_DEPENDENCY_LIBRARY` CMake cache variables.
+Wire your real dependency into the target after you know its include and link requirements.
+{% endif %}
